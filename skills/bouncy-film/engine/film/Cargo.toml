@@ -1,0 +1,14 @@
+[package]
+name = "film"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+skia-safe = { version = "0.159.0", features = ["textlayout"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+skia-safe = { version = "0.159.0", features = ["textlayout", "ganesh", "metal"] }
+metal = "0.32"
+foreign-types = "0.5"
