@@ -1,17 +1,21 @@
-//! Beat grid and small helpers. Times are film seconds everywhere.
-use crate::cues::{BEAT, END_BEAT};
+//! Beat grid, frame size and small helpers. Times are film seconds everywhere. The tempo and
+//! the frame come from the film being drawn.
+use crate::current;
 
-pub const B: f32 = BEAT as f32;
 pub const FPS: f32 = 60.0;
-pub const W: f32 = 1080.0;
-pub const H: f32 = 1920.0;
 
+/// Frame width in px.
+pub fn w() -> f32 { current().size.0 as f32 }
+/// Frame height in px.
+pub fn h() -> f32 { current().size.1 as f32 }
+/// Seconds a beat.
+pub fn beat_len() -> f32 { current().beat as f32 }
 /// Seconds at beat `n` (a cue constant or a plain number).
-pub fn b(n: f64) -> f32 { (n * BEAT) as f32 }
-pub fn beat(t: f32) -> f32 { t / B }
+pub fn b(n: f64) -> f32 { (n * current().beat) as f32 }
+pub fn beat(t: f32) -> f32 { t / beat_len() }
 /// 1 on every beat, falling away before the next.
-pub fn beat_pulse(t: f32) -> f32 { (-(t.max(0.0) % B) * 11.0).exp() }
-pub fn end() -> f32 { b(END_BEAT) }
+pub fn beat_pulse(t: f32) -> f32 { (-(t.max(0.0) % beat_len()) * 11.0).exp() }
+pub fn end() -> f32 { b(current().end_beat) }
 pub fn clamp01(x: f32) -> f32 { x.clamp(0.0, 1.0) }
 /// 0 before t0, 1 after t1, linear between. Ease the result yourself.
 pub fn seg(t: f32, t0: f32, t1: f32) -> f32 { clamp01((t - t0) / (t1 - t0)) }

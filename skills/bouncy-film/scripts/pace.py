@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure how much a film moves. It measures movement, not quality.
 
-    python3 scripts/pace.py out/demo.mp4
+    python3 scripts/pace.py out/snooze.mp4
 
 still   share of 60 fps frame steps in which under 0.3 % of the picture changes (keep under 2 %,
         not counting a planned pause)

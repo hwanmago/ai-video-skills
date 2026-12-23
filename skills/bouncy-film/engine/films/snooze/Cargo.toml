@@ -1,0 +1,11 @@
+[package]
+name = "snooze"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+film = { path = "../../film" }
+sound = { path = "../../sound" }
+skia-safe.workspace = true

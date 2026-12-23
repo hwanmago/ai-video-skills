@@ -1,14 +1,15 @@
 //! Beats 8-16. First reading: your biggest fan. "light" lifts the whole line off the page,
 //! the strand tears and it floats away. A rewind, then the sleeper pulls the blanket over
 //! the lens.
+use crate::palette;
 use super::{art, kit, Scene};
-use crate::camera::Camera;
+use film::camera::Camera;
 use crate::cues;
-use crate::engine::Ctx;
-use crate::soft::Soft;
-use crate::text::Gx;
-use crate::time::{b, seg};
-use crate::{ball, ease, fx, glass, goo, spring, theme};
+use film::engine::Ctx;
+use film::soft::Soft;
+use film::text::Gx;
+use film::time::{b, seg};
+use film::{ball, ease, fx, glass, goo, spring, theme};
 use skia_safe::{Canvas, PathBuilder, Point, Rect};
 
 pub struct Fan;
@@ -26,7 +27,7 @@ pub fn rewinding(c: &Canvas, t: f32, rewind: f32) {
     c.clip_rrect(skia_safe::RRect::new_rect_xy(kit::CARD, 56.0, 56.0), None, true);
     for i in 0..9 {
         let y = kit::CARD.top + ((i as f32 * 83.0 - u * 1900.0).rem_euclid(640.0));
-        c.draw_rect(Rect::from_xywh(kit::CARD.left, y, kit::WIDTH, 14.0 + (i % 3) as f32 * 10.0), &theme::fill(theme::alpha(theme::CREAM, 0.55)));
+        c.draw_rect(Rect::from_xywh(kit::CARD.left, y, kit::WIDTH, 14.0 + (i % 3) as f32 * 10.0), &theme::fill(theme::alpha(palette::CREAM, 0.55)));
     }
     c.restore();
     let k = spring::Spring::settle(0.52, 0.28).step(u);
@@ -34,15 +35,15 @@ pub fn rewinding(c: &Canvas, t: f32, rewind: f32) {
     c.save();
     c.translate((mid.x, mid.y));
     c.scale((k, k));
-    glass::pane(c, Rect::from_xywh(-150.0, -90.0, 300.0, 180.0), 90.0, theme::alpha(theme::INK, 0.6), 1.0);
+    glass::pane(c, Rect::from_xywh(-150.0, -90.0, 300.0, 180.0), 90.0, theme::alpha(palette::INK, 0.6), 1.0);
     for (i, x) in [-50.0f32, 45.0].into_iter().enumerate() {
-        let x = x - 14.0 * crate::time::beat_pulse(t - 0.08 * i as f32);
+        let x = x - 14.0 * film::time::beat_pulse(t - 0.08 * i as f32);
         let mut a = PathBuilder::new();
         a.move_to((x - 45.0, 0.0));
         a.line_to((x + 40.0, -48.0));
         a.line_to((x + 40.0, 48.0));
         a.close();
-        c.draw_path(&a.detach(), &theme::fill(theme::CREAM));
+        c.draw_path(&a.detach(), &theme::fill(palette::CREAM));
     }
     c.restore();
 }
@@ -58,15 +59,15 @@ impl Scene for Fan {
         let lift = t - b(cues::FLOAT);
         let land = t - b(cues::FAN_PERIOD);
         let slap = start + 0.15 + art::SLAP;
-        fx::ground(c, theme::TANGERINE, theme::alpha(theme::BUTTER, 0.75), t, Some((Point::new(540.0, 1220.0), land)));
+        fx::ground(c, palette::TANGERINE, theme::alpha(palette::BUTTER, 0.75), t, Some((Point::new(540.0, 1220.0), land)));
         let mut cam = Camera::default().drift(t, 3.0, 1.0).shaken(t, slap, 20.0).shaken(t, b(cues::FAN_PERIOD), 14.0);
         // lean in on the slap, then look up after the balloon
         cam.zoom *= 1.0 + 0.07 * spring::Spring::settle(0.6, 0.9).step(t - slap) - 0.07 * ease::smooth(seg(t, b(cues::FLOAT), b(cues::FAN_PERIOD)));
         cam.y -= 90.0 * ease::smooth(seg(lift, 0.1, 0.9)) * (1.0 - ease::smooth(seg(t, b(14.0), rewind)));
         c.save();
         cam.layer(c, 0.35);
-        fx::rays(c, Point::new(820.0, 520.0), 16, t * 0.14 + 0.12 * spring::kick(t - slap, 1.4, 3.0), theme::alpha(theme::BUTTER, 0.13));
-        fx::motes(c, t, 10, 130.0, theme::alpha(theme::CREAM, 0.3), 26.0);
+        fx::rays(c, Point::new(820.0, 520.0), 16, t * 0.14 + 0.12 * spring::kick(t - slap, 1.4, 3.0), theme::alpha(palette::BUTTER, 0.13));
+        fx::motes(c, t, 10, 130.0, theme::alpha(palette::CREAM, 0.3), 26.0);
         c.restore();
 
         c.save();
@@ -85,7 +86,7 @@ impl Scene for Fan {
                 for (i, (x, y, r)) in [(640.0, 90.0, 34.0), (905.0, 110.0, 46.0), (880.0, 260.0, 24.0), (660.0, 210.0, 22.0)].into_iter().enumerate() {
                     let k = spring::Spring::settle(0.3, 0.5 + 0.1 * i as f32).step(s - i as f32 * 0.07);
                     let tw = 1.0 + 0.18 * (t * 9.0 + i as f32 * 2.0).sin();
-                    art::star(c, Point::new(x, y), r * k * tw, theme::BUTTER);
+                    art::star(c, Point::new(x, y), r * k * tw, palette::BUTTER);
                 }
             }
         });
@@ -115,8 +116,8 @@ impl Scene for Fan {
             c.translate((230.0, 1396.0));
             c.scale((0.25 + 0.75 * k, 0.25 + 0.75 * k));
             c.translate((-230.0, -1396.0));
-            kit::bubble(c, &body, theme::CREAM, Some(Point::new(188.0, 1462.0)));
-            let s = kit::Say { size: 150.0, center: Point::new(540.0, 1222.0), leading: 146.0, ink: theme::INK, mark: theme::BUTTER, mark_ink: theme::INK, arrive: kit::Arrive::Rise };
+            kit::bubble(c, &body, palette::CREAM, Some(Point::new(188.0, 1462.0)));
+            let s = kit::Say { size: 150.0, center: Point::new(540.0, 1222.0), leading: 146.0, ink: palette::INK, mark: palette::BUTTER, mark_ink: palette::INK, arrive: kit::Arrive::Rise };
             let laid = kit::layout(ctx, &[&[("What", 9.0), ("a", 9.5), ("light", 10.0)], &[("touch", 11.0)]], &s);
             for (w, p) in &laid {
                 if w.0 == "light" && lift >= 0.0 { continue; }
@@ -144,7 +145,7 @@ impl Scene for Fan {
             if lift >= 0.0 { balloon(c, ctx, &laid[2].1, lift, body.rect.top - body.lift * 0.75); }
         }
         c.restore();
-        kit::speaker(c, ctx, t, Point::new(178.0, 1484.0), art::Mood::Fan, start + 0.12, kit::talking(t, 9.0, 11.0), "MO, YOUR #1 FAN", theme::BUTTER, theme::INK);
+        kit::speaker(c, ctx, t, Point::new(178.0, 1484.0), art::Mood::Fan, start + 0.12, kit::talking(t, 9.0, 11.0), "MO, YOUR #1 FAN", palette::BUTTER, palette::INK);
         c.restore();
         kit::blanket(c, t, 0.5 * seg(t, b(15.3), b(cues::HATER)));
     }
@@ -170,11 +171,11 @@ fn balloon(c: &Canvas, ctx: &Ctx, slot: &kit::Placed, u: f32, roof: f32) {
         let waist = 22.0 * (1.0 - u / 0.55) - 2.0;
         goo::strand(&mut segs, foot, Point::new(mid.x, roof + 10.0), 30.0, waist.max(3.0), 0.0);
     }
-    goo::draw(c, &segs, theme::CREAM, 26.0);
+    goo::draw(c, &segs, palette::CREAM, 26.0);
     let mut string = PathBuilder::new();
     string.move_to(foot);
     string.cubic_to((at.x - 40.0 - sway, at.y + ry + 60.0), (at.x + 34.0 - sway, at.y + ry + 100.0), (at.x - 10.0 - sway * 1.4, at.y + ry + 160.0));
-    c.draw_path(&string.detach(), &theme::stroke(theme::INK, 6.0));
+    c.draw_path(&string.detach(), &theme::stroke(palette::INK, 6.0));
     c.save();
     c.translate(at);
     c.rotate((u * 3.4).cos() * 9.0 * (u * 3.0).min(1.0), None);
@@ -182,11 +183,11 @@ fn balloon(c: &Canvas, ctx: &Ctx, slot: &kit::Placed, u: f32, roof: f32) {
     c.save();
     c.scale((k, k * (1.0 + 0.1 * spring::kick(u, 2.0, 3.0))));
     let skin = Rect::new(-rx, -ry, rx, ry);
-    c.draw_oval(skin, &theme::fill(theme::BUTTER));
-    c.draw_oval(skin, &theme::stroke(theme::INK, 8.0));
-    c.draw_oval(Rect::from_xywh(-rx * 0.68, -ry * 0.72, rx * 0.34, ry * 0.22), &theme::fill(theme::CREAM));
+    c.draw_oval(skin, &theme::fill(palette::BUTTER));
+    c.draw_oval(skin, &theme::stroke(palette::INK, 8.0));
+    c.draw_oval(Rect::from_xywh(-rx * 0.68, -ry * 0.72, rx * 0.34, ry * 0.22), &theme::fill(palette::CREAM));
     c.restore();
     let line = ctx.fonts.black(slot.size * (1.0 - 0.08 * k.min(1.0)), "light");
-    line.draw_with(c, -line.width * 0.5, slot.size * 0.32, &theme::fill(theme::INK), |g| Gx { dy: (u * 6.0 - g.i as f32 * 0.9).sin() * 9.0, ..Default::default() });
+    line.draw_with(c, -line.width * 0.5, slot.size * 0.32, &theme::fill(palette::INK), |g| Gx { dy: (u * 6.0 - g.i as f32 * 0.9).sin() * 9.0, ..Default::default() });
     c.restore();
 }

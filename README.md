@@ -7,13 +7,20 @@ Skills that teach an AI agent, such as Claude Code, to make videos.
 | [flow-video](skills/flow-video) | Live action video on any subject: start and end pictures with Gemini, the video with Google Flow, then scripts that check, repair and join the takes | Gemini, Google Flow, Python |
 | [bouncy-film](skills/bouncy-film) | Bouncy, beat-locked comedy films made entirely in code, with music | Rust, Skia |
 
-![bouncy-film: the snooze demo](skills/bouncy-film/preview/preview.gif)
+## bouncy-film
 
-**bouncy-film**, drawn and scored in code. [Watch the whole film with sound](skills/bouncy-film/preview/snooze.mp4).
+Drawn and scored in code. No footage, no image generator, no samples.
+
+| Hit snooze | The last slice | Reply all |
+|---|---|---|
+| ![snooze](skills/bouncy-film/preview/snooze.gif) | ![pizza](skills/bouncy-film/preview/pizza.gif) | ![replyall](skills/bouncy-film/preview/replyall.gif) |
+| [Watch with sound](skills/bouncy-film/preview/snooze.mp4) | [Watch with sound](skills/bouncy-film/preview/pizza.mp4) | [Watch with sound](skills/bouncy-film/preview/replyall.mp4) |
+
+## flow-video
 
 ![flow-video: a take before and after repair](skills/flow-video/docs/preview.gif)
 
-**flow-video**, its demo scene with planted faults before and after repair.
+Its demo scene, with planted faults, before and after repair.
 
 ## Install
 

@@ -82,7 +82,7 @@ pub fn draw(c: &Canvas, segs: &[Seg], color: Color, merge: f32) {
     let Some(bounds) = bounds else { return };
     let f = |x: Color| [x.r() as f32 / 255.0, x.g() as f32 / 255.0, x.b() as f32 / 255.0, x.a() as f32 / 255.0];
     data.extend(f(color));
-    data.extend(f(theme::INK));
+    data.extend(f(theme::palette().ink));
     data.push(merge.max(1.0));
     let m = c.local_to_device_as_3x3();
     let Some(inv) = m.invert() else { return };

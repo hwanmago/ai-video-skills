@@ -44,7 +44,7 @@ impl Soft {
     /// Shadow, body lit from the top left, ink outline and a highlight.
     pub fn draw(&self, c: &Canvas, color: Color) {
         let path = self.path();
-        let mut shade = fill(alpha(theme::INK, 0.28));
+        let mut shade = fill(alpha(theme::palette().ink, 0.28));
         shade.set_mask_filter(skia_safe::MaskFilter::blur(skia_safe::BlurStyle::Normal, 18.0, true));
         c.save();
         c.translate((0.0, 26.0));
@@ -52,14 +52,14 @@ impl Soft {
         c.restore();
         let r = self.rect;
         let mut body = fill(color);
-        let cols = [mix(color, theme::CREAM, 0.28), color, mix(color, theme::INK, 0.10)];
+        let cols = [mix(color, theme::palette().cream, 0.28), color, mix(color, theme::palette().ink, 0.10)];
         body.set_shader(gradient_shader::linear((Point::new(r.left, r.top), Point::new(r.left + r.width() * 0.3, r.bottom)), cols.as_ref(), [0.0, 0.55, 1.0].as_ref(), TileMode::Clamp, None, None));
         c.draw_path(&path, &body);
         c.save();
         c.clip_path(&path, None, true);
-        let mut glint = stroke(alpha(theme::CREAM, 0.75), 14.0);
+        let mut glint = stroke(alpha(theme::palette().cream, 0.75), 14.0);
         // the highlight fades out along the curve instead of ending
-        let fade = [alpha(theme::CREAM, 0.75), alpha(theme::CREAM, 0.0)];
+        let fade = [alpha(theme::palette().cream, 0.75), alpha(theme::palette().cream, 0.0)];
         glint.set_shader(gradient_shader::linear((Point::new(r.left, r.top), Point::new(r.left + r.width() * 0.7, r.top + r.height() * 0.55)), fade.as_ref(), None, TileMode::Clamp, None, None));
         glint.set_mask_filter(skia_safe::MaskFilter::blur(skia_safe::BlurStyle::Normal, 3.0, true));
         c.save();
@@ -67,6 +67,6 @@ impl Soft {
         c.draw_path(&path, &glint);
         c.restore();
         c.restore();
-        c.draw_path(&path, &stroke(theme::INK, 9.0));
+        c.draw_path(&path, &stroke(theme::palette().ink, 9.0));
     }
 }

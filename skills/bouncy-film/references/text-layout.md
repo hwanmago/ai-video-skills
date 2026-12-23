@@ -1,6 +1,7 @@
 # Text and layout
 
-Sizes are for 1080x1920.
+Sizes are for 1080x1920. In a 1920x1080 film the same type sizes hold; the safe area and the
+top bar below are for vertical feeds only.
 
 ## Type
 
@@ -37,7 +38,7 @@ Sizes are for 1080x1920.
 ## Colour
 
 A warm paper, a near-black ink, one hot accent and one cool accent. The demo's are in
-`theme.rs`. Give each scene one main colour, so a cut reads at once.
+the film's `palette.rs`. Give each scene one main colour, so a cut reads at once.
 
 Tell kinds apart by lightness and weight, not only hue, or they merge for colour-blind viewers
 and in a small preview.

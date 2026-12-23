@@ -6,11 +6,13 @@
 
 [English](README.md)
 
-![미리보기](preview/preview.gif)
+이야기, 그림, 농담, 음악이 모두 다른 영상 세 편이 들어 있습니다. 화면의 글은 영어입니다.
 
-소리까지 전체 보기: [preview/snooze.mp4](preview/snooze.mp4)
-
-영상 전체를 한 장으로 보려면 [preview/contact.jpg](preview/contact.jpg)를 여세요.
+| 스누즈 | 마지막 한 조각 | 전체 답장 |
+|---|---|---|
+| ![snooze](preview/snooze.gif) | ![pizza](preview/pizza.gif) | ![replyall](preview/replyall.gif) |
+| `snooze`, 9:16, 19.8초. 알람을 미루는 한순간을 한쪽 편만 드는 해설자가 세 가지로 말합니다 | `pizza`, 9:16, 19.5초. 파티에 남은 피자 한 조각을 숨죽여 지켜보는 자연 다큐멘터리 | `replyall`, 16:9, 19초. "Thanks!" 한마디가 412명에게 가서 사무실이 메일에 파묻힙니다 |
+| [소리까지 보기](preview/snooze.mp4), [장면 모음](preview/snooze-contact.jpg) | [소리까지 보기](preview/pizza.mp4), [장면 모음](preview/pizza-contact.jpg) | [소리까지 보기](preview/replyall.mp4), [장면 모음](preview/replyall-contact.jpg) |
 
 ## 스킬로 설치
 
@@ -28,24 +30,24 @@ ln -s "$PWD/ai-video-skills/skills/bouncy-film" ~/.claude/skills/bouncy-film   #
 Rust와 ffmpeg가 필요합니다. 움직임 검사에는 Python 3와 numpy도 필요합니다. 스킬 폴더 안에서 실행합니다.
 
 ```sh
-./demo.sh          # out/demo.mp4 (19.8초, 1080x1920, 60fps)와 out/contact.png
+./demo.sh          # out/snooze.mp4 (19.8초, 1080x1920, 60fps)와 out/snooze-contact.png
 ./demo.sh --fast   # 절반 크기로 빠르게 확인
 ./demo.sh --cpu    # GPU 없이
+./demo.sh <film>   # engine/films/의 다른 영상
 ```
 
 처음 빌드할 때는 Skia 라이브러리를 내려받아 몇 분 걸립니다.
 
-데모는 알람을 미루는 아침 한 장면을 세 가지 시선으로 다르게 말하는 영상입니다. 화면의
-글은 영어입니다. 주제는 무엇이든 바꿀 수 있습니다.
+`<film>` 자리에는 `snooze`, `pizza`, `replyall`을 넣습니다. 주제는 무엇이든 바꿀 수 있습니다.
 
 ## 구성
 
 | 경로 | 내용 |
 |---|---|
 | `SKILL.md`, `references/` | 만드는 법(영어): 이야기, 글자, 움직임, 유리 질감, 소리, 나레이션, 검수 |
-| `engine/cues.rs` | 영상의 모든 시각. 화면과 소리가 함께 읽습니다 |
-| `engine/film/` | Rust와 Skia로 만든 렌더러: `still`, `sheet`, `render` |
-| `engine/sound/` | Rust 신시사이저. 샘플 파일 없이 음악과 효과음을 만듭니다 |
+| `engine/films/<이름>/` | 영상 하나에 폴더 하나: 시각표(화면과 소리가 함께 읽음), 장면, 색, 음악 |
+| `engine/film/` | 모든 영상이 함께 쓰는 Rust와 Skia 렌더러 |
+| `engine/sound/` | 함께 쓰는 Rust 신시사이저. 샘플 파일이 없습니다 |
 | `scripts/` | 움직임 검사 |
 
 ## 확인한 것과 확인하지 못한 것
@@ -58,7 +60,7 @@ Rust와 ffmpeg가 필요합니다. 움직임 검사에는 Python 3와 numpy도 �
 - 나레이션과 실사 영상은 없습니다. 목소리를 넣으려면 직접 쓰는 음성 서비스가 필요합니다.
   방법은 [references/narration.md](references/narration.md)에 있습니다.
 - `scripts/pace.py`는 움직임의 양을 잴 뿐 영상의 완성도를 판단하지 않습니다.
-- 데모는 예시 하나이지 프레임워크가 아닙니다. 새 주제를 그리려면 장면 파일을 복사해
+- 영상 세 편은 예시이지 프레임워크가 아닙니다. 새 주제를 그리려면 영상 폴더를 복사해
   도형을 새로 그려야 합니다.
 
 ## 라이선스

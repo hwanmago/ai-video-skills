@@ -1,6 +1,6 @@
 //! The ground (a flat colour with a living dot field), flying bits and ringing lines.
 use crate::theme::{self, alpha, fill, stroke};
-use crate::time::{self, H, W};
+use crate::time;
 use skia_safe::{Canvas, Color, Data, Paint, Point, Rect, RuntimeEffect};
 
 const DOTS: &str = r#"
@@ -10,6 +10,7 @@ uniform float t;
 uniform float4 ring;   // x, y, radius, strength
 uniform float beat;    // 1 on the beat, falling to 0
 uniform float scale;
+uniform float2 size;
 half4 main(float2 p) {
   float2 q = p / scale;
   const float STEP = 30.0;
@@ -18,7 +19,7 @@ half4 main(float2 p) {
   float2 g = (floor((q - odd) / STEP) + 0.5) * STEP + odd;
   // two slow swells crossing: dots grow and brighten toward the crests
   float a = 0.5 + 0.5 * sin(length(g - float2(120.0, 300.0)) * 0.0085 - t * 1.6);
-  float b = 0.5 + 0.5 * sin(length(g - float2(980.0, 1650.0)) * 0.0110 - t * 2.1);
+  float b = 0.5 + 0.5 * sin(length(g - float2(size.x - 100.0, size.y - 270.0)) * 0.0110 - t * 2.1);
   float e = a * a * b * b;
   float d = (length(g - ring.xy) - ring.z) / 90.0;
   e += ring.w * exp(-d * d);
@@ -45,15 +46,16 @@ pub fn ground(c: &Canvas, bg: Color, dots: Color, t: f32, ring: Option<(Point, f
     }
     u.push(time::beat_pulse(t));
     u.push(1.0);
+    u.extend([time::w(), time::h()]);
     let mut p = Paint::default();
     FX.with(|e| p.set_shader(e.make_shader(floats(&u), &[], None)));
-    c.draw_rect(Rect::from_wh(W, H), &p);
+    c.draw_rect(Rect::from_wh(time::w(), time::h()), &p);
 }
 
 /// Confetti thrown from `at`, `u` seconds after the throw.
 pub fn confetti(c: &Canvas, at: Point, u: f32, n: u32, power: f32) {
     if !(0.0..1.6).contains(&u) { return; }
-    let cols = [theme::TANGERINE, theme::BUTTER, theme::MINT, theme::BLUSH, theme::CREAM];
+    let cols = [theme::palette().accent, theme::palette().second, theme::palette().cool, theme::palette().blush, theme::palette().cream];
     for i in 0..n {
         let h = |k: f32| time::hash(i as f32 * 7.31 + k);
         let ang = -std::f32::consts::FRAC_PI_2 + (h(1.0) - 0.5) * 3.4;
@@ -72,6 +74,7 @@ pub fn confetti(c: &Canvas, at: Point, u: f32, n: u32, power: f32) {
 }
 
 /// Comic lines around something that rings or was just hit.
+#[allow(clippy::too_many_arguments)]
 pub fn burst(c: &Canvas, at: Point, inner: f32, outer: f32, n: u32, turn: f32, color: Color, width: f32) {
     let p = stroke(color, width);
     for i in 0..n {
@@ -105,10 +108,10 @@ pub fn rays(c: &Canvas, at: Point, n: u32, turn: f32, color: Color) {
 /// Slanted bands sliding by.
 pub fn stripes(c: &Canvas, angle: f32, gap: f32, shift: f32, color: Color) {
     c.save();
-    c.rotate(angle, Some(Point::new(W / 2.0, H / 2.0)));
+    c.rotate(angle, Some(Point::new(time::w() / 2.0, time::h() / 2.0)));
     let mut x = -1200.0 + shift.rem_euclid(gap);
-    while x < W + 1200.0 {
-        c.draw_rect(Rect::from_xywh(x, -900.0, gap * 0.5, H + 1800.0), &fill(color));
+    while x < time::w() + 1200.0 {
+        c.draw_rect(Rect::from_xywh(x, -900.0, gap * 0.5, time::h() + 1800.0), &fill(color));
         x += gap;
     }
     c.restore();
@@ -118,8 +121,8 @@ pub fn stripes(c: &Canvas, angle: f32, gap: f32, shift: f32, color: Color) {
 pub fn motes(c: &Canvas, t: f32, n: u32, rise: f32, color: Color, size: f32) {
     for i in 0..n {
         let h = |k: f32| time::hash(i as f32 * 3.17 + k);
-        let y = (h(1.0) * (H + 400.0) - t * rise * (0.5 + h(2.0))).rem_euclid(H + 400.0) - 200.0;
-        let x = h(3.0) * W + (t * (0.6 + h(4.0)) + h(5.0) * 7.0).sin() * 60.0;
+        let y = (h(1.0) * (time::h() + 400.0) - t * rise * (0.5 + h(2.0))).rem_euclid(time::h() + 400.0) - 200.0;
+        let x = h(3.0) * time::w() + (t * (0.6 + h(4.0)) + h(5.0) * 7.0).sin() * 60.0;
         c.draw_circle((x, y), size * (0.4 + h(6.0)), &fill(color));
     }
 }

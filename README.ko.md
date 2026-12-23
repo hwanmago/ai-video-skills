@@ -7,13 +7,20 @@ Claude Code 같은 AI 에이전트에게 영상 만드는 법을 알려 주는 �
 | [flow-video](skills/flow-video/README.ko.md) | 어떤 주제든 실사 영상 만들기. 시작·끝 그림은 Gemini로, 영상은 Google Flow로 만들고, 스크립트로 검사하고 고치고 이어 붙입니다 | Gemini, Google Flow, Python |
 | [bouncy-film](skills/bouncy-film/README.ko.md) | 박자에 맞춰 통통 튀는 코미디 영상을 음악까지 전부 코드로 만들기 | Rust, Skia |
 
-![bouncy-film: 스누즈 데모](skills/bouncy-film/preview/preview.gif)
+## bouncy-film
 
-**bouncy-film.** 그림과 음악 모두 코드로 만들었습니다. [소리까지 전체 보기](skills/bouncy-film/preview/snooze.mp4)
+그림과 음악 모두 코드로 만들었습니다. 촬영 영상, 이미지 생성, 녹음된 소리를 쓰지 않았습니다.
+
+| 스누즈 | 마지막 한 조각 | 전체 답장 |
+|---|---|---|
+| ![snooze](skills/bouncy-film/preview/snooze.gif) | ![pizza](skills/bouncy-film/preview/pizza.gif) | ![replyall](skills/bouncy-film/preview/replyall.gif) |
+| [소리까지 보기](skills/bouncy-film/preview/snooze.mp4) | [소리까지 보기](skills/bouncy-film/preview/pizza.mp4) | [소리까지 보기](skills/bouncy-film/preview/replyall.mp4) |
+
+## flow-video
 
 ![flow-video: 고치기 전과 후](skills/flow-video/docs/preview.gif)
 
-**flow-video.** 일부러 넣은 문제를 고치기 전과 후입니다.
+데모 장면에 일부러 넣은 문제를 고치기 전과 후입니다.
 
 ## 설치
 

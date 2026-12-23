@@ -3,7 +3,7 @@
 //! follows the camera less than a near one.
 #![allow(dead_code)]
 
-use crate::time::{H, W};
+use crate::time;
 use skia_safe::Canvas;
 
 #[derive(Clone, Copy)]
@@ -16,7 +16,7 @@ pub struct Camera {
 }
 
 impl Default for Camera {
-    fn default() -> Self { Camera { x: W / 2.0, y: H / 2.0, zoom: 1.0, rot: 0.0, shake: (0.0, 0.0) } }
+    fn default() -> Self { Camera { x: time::w() / 2.0, y: time::h() / 2.0, zoom: 1.0, rot: 0.0, shake: (0.0, 0.0) } }
 }
 
 impl Camera {
@@ -38,10 +38,11 @@ impl Camera {
     /// `depth` 1 is the subject plane; below 1 is farther, above 1 nearer than the subject.
     pub fn layer(&self, c: &Canvas, depth: f32) {
         let z = 1.0 + (self.zoom - 1.0) * depth;
-        c.translate((W / 2.0 + self.shake.0 * depth, H / 2.0 + self.shake.1 * depth));
+        let (mx, my) = (time::w() / 2.0, time::h() / 2.0);
+        c.translate((mx + self.shake.0 * depth, my + self.shake.1 * depth));
         c.scale((z, z));
         c.rotate(self.rot * depth, None);
-        c.translate((-(W / 2.0 + (self.x - W / 2.0) * depth), -(H / 2.0 + (self.y - H / 2.0) * depth)));
+        c.translate((-(mx + (self.x - mx) * depth), -(my + (self.y - my) * depth)));
     }
     pub fn apply(&self, c: &Canvas) { self.layer(c, 1.0) }
 }

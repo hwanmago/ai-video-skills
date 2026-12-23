@@ -1,11 +1,12 @@
 //! Beats 4-8. The clock flies off and the narrator walks into the spotlight. He is biased,
 //! the ball tips the word to prove it, and he leaps: the camera follows him up.
+use crate::palette;
 use super::{art, hook, kit, Scene};
-use crate::camera::Camera;
+use film::camera::Camera;
 use crate::cues;
-use crate::engine::Ctx;
-use crate::time::{b, seg};
-use crate::{ball, ease, fx, spring, theme};
+use film::engine::Ctx;
+use film::time::{b, seg};
+use film::{ball, ease, fx, spring, theme};
 use skia_safe::{Canvas, PathBuilder, Point};
 
 pub struct Bias;
@@ -16,31 +17,31 @@ fn beam(c: &Canvas, from: Point, aim: f32) {
     p.line_to((from.x + aim - 260.0, 2100.0));
     p.line_to((from.x + aim + 260.0, 2100.0));
     p.close();
-    c.draw_path(&p.detach(), &theme::fill(theme::alpha(theme::CREAM, 0.09)));
+    c.draw_path(&p.detach(), &theme::fill(theme::alpha(palette::CREAM, 0.09)));
 }
 
 impl Scene for Bias {
     fn draw(&self, c: &Canvas, t: f32, ctx: &Ctx) {
         let age = t - b(cues::BIAS);
         let tip = t - b(cues::TIP);
-        fx::ground(c, theme::PLUM, theme::alpha(theme::BLUSH, 0.45), t, Some((Point::new(780.0, 760.0), tip)));
+        fx::ground(c, palette::PLUM, theme::alpha(palette::BLUSH, 0.45), t, Some((Point::new(780.0, 760.0), tip)));
         let mut cam = Camera::default().drift(t, 2.0, 1.1).shaken(t, b(cues::TIP), 26.0);
         cam.zoom *= 1.0 + 0.09 * ease::smooth(seg(age, 0.2, 1.7));
         c.save();
         cam.layer(c, 0.45);
         beam(c, Point::new(60.0, -80.0), 500.0 + (t * 2.0).sin() * 260.0);
         beam(c, Point::new(1020.0, -80.0), -500.0 + (t * 1.7 + 1.0).sin() * 260.0);
-        fx::motes(c, t, 12, 110.0, theme::alpha(theme::BLUSH, 0.22), 22.0);
+        fx::motes(c, t, 12, 110.0, theme::alpha(palette::BLUSH, 0.22), 22.0);
         c.restore();
 
         c.save();
         cam.apply(c);
-        let s = kit::Say { size: 118.0, center: Point::new(540.0, 470.0), leading: 140.0, ink: theme::CREAM, mark: theme::alpha(theme::INK, 0.0), mark_ink: theme::CREAM, arrive: kit::Arrive::Snap };
+        let s = kit::Say { size: 118.0, center: Point::new(540.0, 470.0), leading: 140.0, ink: palette::CREAM, mark: theme::alpha(palette::INK, 0.0), mark_ink: palette::CREAM, arrive: kit::Arrive::Snap };
         let top = kit::layout(ctx, &[&[("Our", 4.25), ("commentator", 4.5)]], &s);
         kit::say(c, ctx, t, &top, &s, &[]);
         let is = kit::layout(ctx, &[&[("is", 5.0)]], &kit::Say { center: Point::new(540.0, 610.0), ..s });
         kit::say(c, ctx, t, &is, &kit::Say { arrive: kit::Arrive::Rise, ..s }, &[]);
-        let big = kit::Say { size: 300.0, center: Point::new(540.0, 800.0), ink: theme::BUTTER, mark_ink: theme::BUTTER, arrive: kit::Arrive::Drop, ..s };
+        let big = kit::Say { size: 300.0, center: Point::new(540.0, 800.0), ink: palette::BUTTER, mark_ink: palette::BUTTER, arrive: kit::Arrive::Drop, ..s };
         let word = kit::layout(ctx, &[&[("BIASED", 5.25)]], &big);
         let p = word[0].1;
         // the ball is heavy: the word sags from its left end and the letters slide after it
@@ -68,7 +69,7 @@ impl Scene for Bias {
         let y = 1270.0 + 800.0 * (1.0 - rise) + 60.0 * crouch - 1500.0 * leap - 34.0 * spring::kick(tip, 2.0, 4.0);
         c.save();
         cam.layer(c, 1.25);
-        fx::glow(c, Point::new(540.0, y), 420.0, theme::BUTTER, 0.16 + 0.07 * crate::time::beat_pulse(t));
+        fx::glow(c, Point::new(540.0, y), 420.0, palette::BUTTER, 0.16 + 0.07 * film::time::beat_pulse(t));
         art::mo(c, Point::new(540.0, y), 170.0, mood, t, 0.0, 0.22 * crouch - 0.3 * leap.min(0.6));
         c.restore();
         fx::confetti(c, Point::new(540.0, 1180.0), t - b(cues::FAN - 1.0), 40, 1300.0);

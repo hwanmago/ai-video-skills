@@ -4,21 +4,24 @@ An agent skill, and a small starter engine, for bouncy comedy films made entirel
 any subject: words act out what they say, a ball lands on the beat to end sentences, and a
 synthesised soundtrack follows the same beat table as the picture.
 
-The demo is a 19.8 s film about hitting snooze, told three ways by a biased narrator.
 [한국어](README.ko.md)
 
-![preview](preview/preview.gif)
+Three films come with it, each with its own story, look, jokes and music.
 
-The whole film with sound: [preview/snooze.mp4](preview/snooze.mp4). Every frame of the demo, one per beat or so: [preview/contact.jpg](preview/contact.jpg).
+| Hit snooze | The last slice | Reply all |
+|---|---|---|
+| ![snooze](preview/snooze.gif) | ![pizza](preview/pizza.gif) | ![replyall](preview/replyall.gif) |
+| `snooze`, 9:16, 19.8 s. One ordinary moment told three ways by a biased narrator | `pizza`, 9:16, 19.5 s. A hushed nature documentary about the last slice of pizza at a party | `replyall`, 16:9, 19 s. One tiny "Thanks!" goes to 412 people and buries the office in mail |
+| [film with sound](preview/snooze.mp4), [all shots](preview/snooze-contact.jpg) | [film with sound](preview/pizza.mp4), [all shots](preview/pizza-contact.jpg) | [film with sound](preview/replyall.mp4), [all shots](preview/replyall-contact.jpg) |
 
 ## What is in the folder
 
 | Path | What |
 |---|---|
 | `SKILL.md`, `references/` | how to make a film: story, text, motion, glass and dots, sound, narration, checking |
-| `engine/cues.rs` | every moment of the film; picture and sound both read it |
-| `engine/film/` | renderer in Rust and Skia: `still`, `sheet`, `render` |
-| `engine/sound/` | synthesiser in Rust: music and effects with no sample files |
+| `engine/films/<name>/` | one film each: cues (read by picture and sound), scenes, palette, tune |
+| `engine/film/` | shared renderer in Rust and Skia |
+| `engine/sound/` | shared synthesiser in Rust: no sample files |
 | `scripts/` | the movement check |
 
 ## Install as a skill
@@ -36,9 +39,10 @@ Then ask your agent for a bouncy film. It reads [SKILL.md](SKILL.md).
 Needs Rust, ffmpeg, and Python 3 with numpy for the movement check. Run it from this folder.
 
 ```sh
-./demo.sh          # out/demo.mp4 (19.8 s, 1080x1920, 60 fps) and out/contact.png
+./demo.sh          # out/snooze.mp4 (19.8 s, 1080x1920, 60 fps) and out/snooze-contact.png
 ./demo.sh --fast   # half size, for a quick look
 ./demo.sh --cpu    # no GPU
+./demo.sh <film>   # another film in engine/films/
 ```
 
 The first build downloads Skia's prebuilt library and takes a few minutes.
@@ -53,7 +57,7 @@ The first build downloads Skia's prebuilt library and takes a few minutes.
 - No narration and no live footage. [references/narration.md](references/narration.md) says how
   to add a voice with your own speech service.
 - `scripts/pace.py` measures movement, not quality.
-- The demo is one example, not a framework. Scenes are plain Rust files you copy and edit, and
+- The three films are examples, not a framework. A film is a folder of plain Rust files you copy and edit, and
   drawing a new subject means writing new shapes.
 
 The font and libraries have their own licences, see [THIRD_PARTY.md](THIRD_PARTY.md).

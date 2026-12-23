@@ -48,7 +48,7 @@ slides in like a machine, `Flop` tips over. Letters follow each other by 35 ms.
 Every cut is caused by something in the picture, and no two are alike. The demo: the clock is
 thrown into the lens; the camera whips up after the narrator's leap; a blanket is pulled over the
 lens; a ring rolls open into the next scene; the old picture drops out of frame; a button floods
-its colour out. `scenes::Enter` has the engine-level ones.
+its colour out. `film::scene::Enter` has the engine-level ones.
 
 ## Words that act
 

@@ -1,13 +1,15 @@
 //! Beats 27-35. Third reading, seen through the ring: a life coach. "LONGER" gets longer,
 //! shoves the bubble and the card out of its way, and the morning runs out.
+use crate::palette;
 use super::{art, fan, hater, kit, Scene};
-use crate::camera::Camera;
+use film::camera::Camera;
 use crate::cues;
-use crate::engine::Ctx;
-use crate::soft::Soft;
-use crate::text::{Gx, Weight};
-use crate::time::{b, seg, B};
-use crate::{ease, fx, glass, spring, theme};
+use film::engine::Ctx;
+use film::soft::Soft;
+use film::text::{Gx, Weight};
+use crate::cues::B;
+use film::time::{b, seg};
+use film::{ease, fx, glass, spring, theme};
 use skia_safe::{Canvas, PathBuilder, Point, Rect};
 
 pub struct Coach;
@@ -21,14 +23,14 @@ impl Scene for Coach {
         let oh_no = t - b(cues::OH_NO);
         let stretch = t - b(cues::STRETCH);
         let shove = spring::Spring::settle(0.46, 0.6).step(stretch - 0.04) - spring::Spring::settle(0.58, 0.45).step(oh_no);
-        fx::ground(c, theme::PINE, theme::alpha(theme::MINT, 0.42), t, Some((Point::new(540.0, 1220.0), oh_no)));
+        fx::ground(c, palette::PINE, theme::alpha(palette::MINT, 0.42), t, Some((Point::new(540.0, 1220.0), oh_no)));
         let mut cam = Camera::default().drift(t, 5.0, 1.0).shaken(t, b(cues::OH_NO), 34.0);
         // pull back to make room for the long word, then slam in on the bad news
         cam.zoom *= 1.04 - 0.09 * shove.max(0.0) + 0.025 * spring::Spring::settle(0.5, 0.5).step(oh_no);
         c.save();
         cam.layer(c, 0.4);
         // lane lines running past, faster as the time does
-        fx::stripes(c, -18.0, 260.0, t * 48.0 + 900.0 * ease::in_quad(seg(t, b(cues::STRETCH), b(cues::OH_NO))), theme::alpha(theme::MINT, 0.05));
+        fx::stripes(c, -18.0, 260.0, t * 48.0 + 900.0 * ease::in_quad(seg(t, b(cues::STRETCH), b(cues::OH_NO))), theme::alpha(palette::MINT, 0.05));
         c.restore();
 
         c.save();
@@ -53,7 +55,7 @@ impl Scene for Coach {
                 arc.move_to((420.0, 392.0));
                 arc.quad_to((540.0, 20.0), (770.0, 170.0));
                 let arc = arc.detach();
-                let mut p = theme::stroke(theme::TANGERINE, 14.0);
+                let mut p = theme::stroke(palette::TANGERINE, 14.0);
                 p.set_path_effect(skia_safe::PathEffect::dash(&[600.0 * d, 2000.0], 0.0));
                 c.draw_path(&arc, &p);
                 if d >= 1.0 {
@@ -62,15 +64,15 @@ impl Scene for Coach {
                     c.translate((640.0, 120.0));
                     c.scale((k, k));
                     c.rotate(t * 40.0, None);
-                    art::star(c, Point::new(0.0, 0.0), 92.0, theme::BUTTER);
+                    art::star(c, Point::new(0.0, 0.0), 92.0, palette::BUTTER);
                     c.rotate(-t * 40.0, None);
-                    c.draw_circle((0.0, 0.0), 56.0, &theme::fill(theme::TANGERINE));
-                    c.draw_circle((0.0, 0.0), 56.0, &theme::stroke(theme::INK, 8.0));
+                    c.draw_circle((0.0, 0.0), 56.0, &theme::fill(palette::TANGERINE));
+                    c.draw_circle((0.0, 0.0), 56.0, &theme::stroke(palette::INK, 8.0));
                     let mut tick = PathBuilder::new();
                     tick.move_to((-26.0, 0.0));
                     tick.line_to((-6.0, 22.0));
                     tick.line_to((30.0, -20.0));
-                    c.draw_path(&tick.detach(), &theme::stroke(theme::CREAM, 15.0));
+                    c.draw_path(&tick.detach(), &theme::stroke(palette::CREAM, 15.0));
                     c.restore();
                 }
             }
@@ -86,8 +88,8 @@ impl Scene for Coach {
             c.scale((k, k));
             c.rotate(5.0 * (t * 3.1).sin() * (1.0 - seg(oh_no, 0.0, 0.1)), None);
             let r = Rect::from_xywh(-180.0, -72.0, 360.0, 144.0);
-            glass::pane(c, r, 56.0, theme::alpha(theme::INK, 0.78), 1.0);
-            let color = if oh_no >= 0.0 { theme::TANGERINE } else { theme::CREAM };
+            glass::pane(c, r, 56.0, theme::alpha(palette::INK, 0.78), 1.0);
+            let color = if oh_no >= 0.0 { palette::TANGERINE } else { palette::CREAM };
             ctx.fonts.black(108.0, &label).draw_mid(c, 0.0, 38.0, &theme::fill(color));
             c.restore();
         }
@@ -103,8 +105,8 @@ impl Scene for Coach {
             };
             c.save();
             c.translate((-1100.0 * (1.0 - k), -626.0));
-            kit::bubble(c, &body, theme::CREAM, None);
-            let s = kit::Say { size: 150.0, center: Point::new(540.0, 1222.0), leading: 150.0, ink: theme::INK, mark: theme::BUTTER, mark_ink: theme::INK, arrive: kit::Arrive::Snap };
+            kit::bubble(c, &body, palette::CREAM, None);
+            let s = kit::Say { size: 150.0, center: Point::new(540.0, 1222.0), leading: 150.0, ink: palette::INK, mark: palette::BUTTER, mark_ink: palette::INK, arrive: kit::Arrive::Snap };
             if t < b(30.0) {
                 let laid = kit::layout(ctx, &[&[("Great", 28.0), ("form.", 28.5)]], &s);
                 for (w, p) in &laid {
@@ -141,7 +143,7 @@ impl Scene for Coach {
         let mood = if oh_no >= 0.0 { art::Mood::Shock } else { art::Mood::Coach };
         let talk = kit::talking(t, 28.0, 28.5).max(kit::talking(t, 30.0, 32.0)).max(kit::talking(t, cues::OH_NO, cues::OH_NO));
         let hop = 40.0 * spring::kick(t - b(29.0), 1.8, 4.0).max(0.0);
-        kit::speaker(c, ctx, t, Point::new(178.0, 1484.0 - hop), mood, start + 0.22, talk, "MO, LIFE COACH", theme::MINT, theme::INK);
+        kit::speaker(c, ctx, t, Point::new(178.0, 1484.0 - hop), mood, start + 0.22, talk, "MO, LIFE COACH", palette::MINT, palette::INK);
         c.restore();
     }
     fn motion(&self, t: f32) -> f32 {
@@ -164,7 +166,7 @@ fn longer(c: &Canvas, ctx: &Ctx, u: f32) {
     c.scale((pop, pop));
     c.translate((-540.0, -1300.0));
     let snap = if extra > 0 { spring::hit(since, 4.0, 10.0) } else { 0.0 };
-    line.draw_with(c, 540.0 - line.width * 0.5, 1350.0, &theme::fill(theme::TANGERINE), |g| {
+    line.draw_with(c, 540.0 - line.width * 0.5, 1350.0, &theme::fill(palette::TANGERINE), |g| {
         // the newest O arrives stretched, its neighbours feel the pull
         let newest = g.i == extra + 1;
         let o = g.i >= 1 && g.i <= extra + 1;

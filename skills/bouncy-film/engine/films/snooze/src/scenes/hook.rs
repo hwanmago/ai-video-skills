@@ -1,12 +1,14 @@
 //! Beats 0-4. The promise is on screen from the first frame: you hit snooze. The ball slaps
 //! the button, the words nod off, and the clock is thrown at the lens.
+use crate::palette;
 use super::{art, kit, Scene};
-use crate::camera::Camera;
+use film::camera::Camera;
 use crate::cues;
-use crate::engine::Ctx;
-use crate::text::Gx;
-use crate::time::{b, seg, B};
-use crate::{ball, ease, fx, spring, theme};
+use film::engine::Ctx;
+use film::text::Gx;
+use crate::cues::B;
+use film::time::{b, seg};
+use film::{ball, ease, fx, spring, theme};
 use skia_safe::{Canvas, Point};
 
 pub struct Hook;
@@ -26,13 +28,13 @@ impl Scene for Hook {
     fn draw(&self, c: &Canvas, t: f32, ctx: &Ctx) {
         let smack = b(cues::SMACK);
         let after = t - smack;
-        fx::ground(c, theme::PAPER, theme::alpha(theme::INK, 0.30), t, Some((Point::new(540.0, 850.0), after)));
+        fx::ground(c, palette::PAPER, theme::alpha(palette::INK, 0.30), t, Some((Point::new(540.0, 850.0), after)));
         let mut cam = Camera::default().drift(t, 1.0, 1.0).shaken(t, smack, 30.0);
         cam.zoom *= 1.0 + 0.07 * ease::smooth(seg(t, 0.0, b(3.3)));
         c.save();
         cam.layer(c, 0.4);
-        fx::rays(c, Point::new(540.0, 1190.0), 14, t * 0.22, theme::alpha(theme::TANGERINE, 0.13));
-        fx::motes(c, t, 9, 60.0, theme::alpha(theme::BUTTER, 0.35), 34.0);
+        fx::rays(c, Point::new(540.0, 1190.0), 14, t * 0.22, theme::alpha(palette::TANGERINE, 0.13));
+        fx::motes(c, t, 9, 60.0, theme::alpha(palette::BUTTER, 0.35), 34.0);
         c.restore();
 
         c.save();
@@ -44,12 +46,12 @@ impl Scene for Hook {
                 let k = ease::out_cubic(age / 1.1);
                 let at = (810.0 + 66.0 * i as f32 + (age * 3.0).sin() * 18.0, 1150.0 - 92.0 * i as f32 - 90.0 * k);
                 let pop = spring::Spring::settle(0.33 + 0.07 * i as f32, 0.6).step(age);
-                ctx.fonts.black((60.0 + 22.0 * i as f32) * pop, "z").draw(c, at.0, at.1, &theme::fill(theme::INK));
+                ctx.fonts.black((60.0 + 22.0 * i as f32) * pop, "z").draw(c, at.0, at.1, &theme::fill(palette::INK));
             }
         }
 
-        let s = kit::Say { size: 215.0, center: Point::new(540.0, 560.0), leading: 232.0, ink: theme::INK, mark: theme::alpha(theme::INK, 0.0), mark_ink: theme::INK, arrive: kit::Arrive::Drop };
-        let tang = kit::Say { ink: theme::TANGERINE, mark_ink: theme::TANGERINE, arrive: kit::Arrive::Flop, ..s };
+        let s = kit::Say { size: 215.0, center: Point::new(540.0, 560.0), leading: 232.0, ink: palette::INK, mark: theme::alpha(palette::INK, 0.0), mark_ink: palette::INK, arrive: kit::Arrive::Drop };
+        let tang = kit::Say { ink: palette::TANGERINE, mark_ink: palette::TANGERINE, arrive: kit::Arrive::Flop, ..s };
         let laid = kit::layout(ctx, &[&[("YOU", 0.0), ("HIT", 0.0)], &[("SNOOZE", 1.0)]], &s);
         let hit = spring::hit(after, 2.4, 8.0) * if after >= 0.0 { 1.0 } else { 0.0 };
         for (w, p) in &laid {

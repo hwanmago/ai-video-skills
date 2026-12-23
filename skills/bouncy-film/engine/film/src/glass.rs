@@ -48,7 +48,7 @@ fn floats(v: &[f32]) -> Data { Data::new_copy(&v.iter().flat_map(|x| x.to_le_byt
 pub fn pane(c: &Canvas, r: Rect, radius: f32, tint: Color, opacity: f32) {
     if opacity <= 0.004 || r.width() < 4.0 || r.height() < 4.0 { return; }
     let rr = RRect::new_rect_xy(r, radius, radius);
-    let mut shade = fill(alpha(theme::INK, 0.26 * opacity));
+    let mut shade = fill(alpha(theme::palette().ink, 0.26 * opacity));
     shade.set_mask_filter(MaskFilter::blur(BlurStyle::Normal, 22.0, true));
     c.save();
     c.clip_rrect(rr, skia_safe::ClipOp::Difference, true);

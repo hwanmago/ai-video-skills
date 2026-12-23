@@ -1,8 +1,12 @@
-//! The one place for time. Picture and sound both include this file, so a hit can
+//! The one place for time in this film. Picture and sound both read it, so a hit can
 //! never drift from the frame that shows it. Change the story by changing beats here.
+use sound::sfx::Sfx;
+
 
 /// Tempo. 0.45 s a beat is exactly 27 frames at 60 fps, so every beat lands on a frame.
 pub const BEAT: f64 = 0.45;
+/// The same, for drawing code.
+pub const B: f32 = BEAT as f32;
 /// Length of the film in beats (44 beats = 19.8 s).
 pub const END_BEAT: f64 = 44.0;
 
@@ -42,28 +46,6 @@ pub const SMACK_AGAIN: f64 = 38.0;
 pub const AGAIN: f64 = 39.0;
 /// The ball ends the film's last sentence.
 pub const LAST_PERIOD: f64 = 41.0;
-
-/// What a cue sounds like.
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Sfx {
-    /// ball on a button
-    Smack,
-    /// ball landing as a full stop
-    Plop,
-    /// a word popping in
-    Pop,
-    /// a scene flooding with a new colour
-    Flood,
-    /// balloon lifting off
-    Float,
-    Rewind,
-    /// the ring landing
-    Chime,
-    /// something stretching
-    Stretch,
-    /// the commentator's gulp
-    Uhoh,
-}
 
 /// Every sound effect, at the beat the picture shows it.
 pub const CUES: &[(f64, Sfx)] = &[

@@ -1,6 +1,10 @@
 [workspace]
-members = ["film", "sound"]
+# a new film is one line here
+members = ["film", "sound", "films/snooze", "films/pizza", "films/replyall"]
 resolver = "2"
+
+[workspace.dependencies]
+skia-safe = { version = "0.159.0", features = ["textlayout"] }
 
 [profile.release]
 opt-level = 3

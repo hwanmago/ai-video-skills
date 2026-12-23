@@ -1,12 +1,13 @@
 //! Beats 35-44. The coach's picture falls away, everyone has an opinion, the ball hits the
 //! button, and the film ends where it began: you hit snooze. Again.
+use crate::palette;
 use super::{art, coach, kit, Scene};
-use crate::camera::Camera;
+use film::camera::Camera;
 use crate::cues;
-use crate::engine::Ctx;
-use crate::soft::Soft;
-use crate::time::{b, seg};
-use crate::{ball, ease, fx, spring, theme};
+use film::engine::Ctx;
+use film::soft::Soft;
+use film::time::{b, seg};
+use film::{ball, ease, fx, spring, theme};
 use skia_safe::{Canvas, Color, Path, Point, Rect};
 
 pub struct Finale;
@@ -22,7 +23,7 @@ impl Scene for Finale {
         if again < 0.3 {
             alarm(c, t, ctx, smack, button);
             // the sentence starts while the ball is still ringing on the button
-            if smack > 0.0 { opening_words(c, t, ctx, theme::INK); }
+            if smack > 0.0 { opening_words(c, t, ctx, palette::INK); }
         }
         if again >= 0.0 {
             c.save();
@@ -43,20 +44,20 @@ impl Scene for Finale {
 /// An opinion: its words, the beat it flies in on, where it lands, its tilt and colours.
 type Take = (&'static str, f64, f32, f32, f32, Color, Color);
 const TAKES: [Take; 3] = [
-    ("Legend!", 35.75, 330.0, 330.0, -8.0, theme::TANGERINE, theme::INK),
-    ("Marry it.", 36.0, 730.0, 500.0, 7.0, theme::PLUM, theme::CREAM),
-    ("Form: 10/10", 36.25, 540.0, 1456.0, -4.0, theme::PINE, theme::CREAM),
+    ("Legend!", 35.75, 330.0, 330.0, -8.0, palette::TANGERINE, palette::INK),
+    ("Marry it.", 36.0, 730.0, 500.0, 7.0, palette::PLUM, palette::CREAM),
+    ("Form: 10/10", 36.25, 540.0, 1456.0, -4.0, palette::PINE, palette::CREAM),
 ];
 
 fn alarm(c: &Canvas, t: f32, ctx: &Ctx, smack: f32, button: Point) {
-    fx::ground(c, theme::BUTTER, theme::alpha(theme::TANGERINE, 0.6), t, Some((button, smack)));
+    fx::ground(c, palette::BUTTER, theme::alpha(palette::TANGERINE, 0.6), t, Some((button, smack)));
     let age = t - b(cues::FINALE);
     let mut cam = Camera::default().drift(t, 6.0, 1.1).shaken(t, b(cues::SMACK_AGAIN), 60.0);
     for take in TAKES { cam = cam.shaken(t, b(take.1) + 0.12, 22.0); }
     cam.zoom *= 1.0 + 0.1 * ease::smooth(seg(age, 0.0, 1.3));
     c.save();
     cam.layer(c, 0.45);
-    fx::rays(c, CLOCK, 14, t * 0.3, theme::alpha(theme::TANGERINE, 0.16));
+    fx::rays(c, CLOCK, 14, t * 0.3, theme::alpha(palette::TANGERINE, 0.16));
     c.restore();
     c.save();
     cam.apply(c);
@@ -96,7 +97,7 @@ fn alarm(c: &Canvas, t: f32, ctx: &Ctx, smack: f32, button: Point) {
         c.rotate(tilt + 40.0 * fly * tilt.signum() + 9.0 * spring::kick(u, 1.8, 3.5), None);
         let body = Soft { bulge: 26.0 * hit, sag: -14.0 * hit, ..Soft::new(Rect::from_xywh(-w / 2.0, -82.0, w, 164.0), 82.0) };
         kit::bubble(c, &body, bg, None);
-        line.draw_with(c, -line.width / 2.0, 34.0, &theme::fill(ink), |g| crate::text::Gx { dy: -16.0 * spring::kick(u - 0.1 - 0.03 * g.i as f32, 2.6, 6.0), ..Default::default() });
+        line.draw_with(c, -line.width / 2.0, 34.0, &theme::fill(ink), |g| film::text::Gx { dy: -16.0 * spring::kick(u - 0.1 - 0.03 * g.i as f32, 2.6, 6.0), ..Default::default() });
         c.restore();
     }
 
@@ -106,30 +107,30 @@ fn alarm(c: &Canvas, t: f32, ctx: &Ctx, smack: f32, button: Point) {
 }
 
 fn opening_words(c: &Canvas, t: f32, ctx: &Ctx, ink: Color) {
-    let s = kit::Say { size: 132.0, center: Point::new(540.0, 440.0), leading: 140.0, ink, mark: theme::alpha(theme::INK, 0.0), mark_ink: ink, arrive: kit::Arrive::Flop };
+    let s = kit::Say { size: 132.0, center: Point::new(540.0, 440.0), leading: 140.0, ink, mark: theme::alpha(palette::INK, 0.0), mark_ink: ink, arrive: kit::Arrive::Flop };
     let laid = kit::layout(ctx, &[&[("YOU", 38.5), ("HIT", 38.6), ("SNOOZE", 38.7)]], &s);
     kit::say(c, ctx, t, &laid, &s, &[]);
 }
 
 fn ending(c: &Canvas, t: f32, ctx: &Ctx, again: f32) {
     let stop = t - b(cues::LAST_PERIOD);
-    fx::ground(c, theme::TANGERINE, theme::alpha(theme::BUTTER, 0.7), t, Some((Point::new(880.0, 800.0), stop)));
+    fx::ground(c, palette::TANGERINE, theme::alpha(palette::BUTTER, 0.7), t, Some((Point::new(880.0, 800.0), stop)));
     let mut cam = Camera::default().drift(t, 7.0, 1.0).shaken(t, b(cues::AGAIN) + 0.12, 40.0).shaken(t, b(cues::LAST_PERIOD), 16.0);
     cam.zoom *= 1.12 - 0.1 * ease::out_cubic(again / 1.4);
     c.save();
     cam.layer(c, 0.35);
-    fx::rays(c, Point::new(540.0, 1120.0), 16, -t * 0.12, theme::alpha(theme::BUTTER, 0.26));
-    fx::motes(c, t, 12, 90.0, theme::alpha(theme::CREAM, 0.28), 24.0);
+    fx::rays(c, Point::new(540.0, 1120.0), 16, -t * 0.12, theme::alpha(palette::BUTTER, 0.26));
+    fx::motes(c, t, 12, 90.0, theme::alpha(palette::CREAM, 0.28), 24.0);
     c.restore();
     c.save();
     cam.apply(c);
-    opening_words(c, t, ctx, theme::INK);
-    let s = kit::Say { size: 282.0, center: Point::new(498.0, 700.0), leading: 140.0, ink: theme::CREAM, mark: theme::alpha(theme::INK, 0.0), mark_ink: theme::CREAM, arrive: kit::Arrive::Drop };
+    opening_words(c, t, ctx, palette::INK);
+    let s = kit::Say { size: 282.0, center: Point::new(498.0, 700.0), leading: 140.0, ink: palette::CREAM, mark: theme::alpha(palette::INK, 0.0), mark_ink: palette::CREAM, arrive: kit::Arrive::Drop };
     let laid = kit::layout(ctx, &[&[("AGAIN", cues::AGAIN)]], &s);
     let p = laid[0].1;
     let under = |i: usize| 40.0 * spring::kick(stop - 0.035 * (4 - i.min(4)) as f32, 2.3, 4.0);
     let line = ctx.fonts.black(p.size, "AGAIN");
-    for (dy, color) in [(12.0, theme::INK), (0.0, theme::CREAM)] {
+    for (dy, color) in [(12.0, palette::INK), (0.0, palette::CREAM)] {
         line.draw_with(c, p.x, p.baseline + dy, &theme::fill(color), |g| {
             let mut x = kit::arrival(kit::Arrive::Drop, again, g.i, p.size);
             x.dy += under(g.i) + 7.0 * (t * 2.4 - g.i as f32 * 0.7).sin() * seg(again, 0.6, 0.9);
@@ -159,7 +160,7 @@ fn ending(c: &Canvas, t: f32, ctx: &Ctx, again: f32) {
                 let a = card - 0.35 - 0.3 * i as f32;
                 if a > 0.0 {
                     let k = spring::Spring::settle(0.32 + 0.05 * i as f32, 0.7).step(a);
-                    ctx.fonts.black((54.0 + 20.0 * i as f32) * k, "z").draw(c, 330.0 + 64.0 * i as f32 + 10.0 * (a * 3.0).sin(), 260.0 - 60.0 * i as f32 - 26.0 * a, &theme::fill(theme::INK));
+                    ctx.fonts.black((54.0 + 20.0 * i as f32) * k, "z").draw(c, 330.0 + 64.0 * i as f32 + 10.0 * (a * 3.0).sin(), 260.0 - 60.0 * i as f32 - 26.0 * a, &theme::fill(palette::INK));
                 }
             }
         });
@@ -177,8 +178,8 @@ fn ending(c: &Canvas, t: f32, ctx: &Ctx, again: f32) {
             c.rotate(-3.0 + 1.5 * (t * 2.6).sin(), None);
             let text = ctx.fonts.black(84.0, "Legend.");
             let body = Soft { sag: 16.0 * spring::kick(peek - 0.1, 2.4, 4.0), ..Soft::new(Rect::from_xywh(0.0, -62.0, text.width + 88.0, 128.0), 64.0) };
-            kit::bubble(c, &body, theme::CREAM, None);
-            text.draw(c, 44.0, 32.0, &theme::fill(theme::INK));
+            kit::bubble(c, &body, palette::CREAM, None);
+            text.draw(c, 44.0, 32.0, &theme::fill(palette::INK));
             c.restore();
         }
     }

@@ -1,7 +1,7 @@
 //! The tune: D major, a plucked off-beat, a whistled hook, round bass and hand claps.
 use crate::cues::{self, BEAT, END_BEAT};
-use crate::dsp::*;
-use crate::syn;
+use sound::dsp::*;
+use sound::syn;
 
 fn at(beat: f64) -> f64 { beat * BEAT }
 
@@ -22,7 +22,7 @@ pub fn music(len: usize) -> Stereo {
         // readings leave room for the words: no whistle while a line is being said
         let busy = (cues::FAN + 1.0..cues::REWIND_A).contains(&beat) || (cues::HATER + 1.0..cues::PAUSE).contains(&beat) || (cues::COACH + 1.0..cues::OH_NO).contains(&beat);
         if beat >= cues::BIAS {
-            if n % 2 == 0 {
+            if n.is_multiple_of(2) {
                 m.add(&syn::kick(), at(beat), 0.75, 0.0);
                 m.add(&syn::bass(root, 0.34), at(beat), 0.42, 0.0);
             } else {
@@ -60,4 +60,13 @@ pub fn music(len: usize) -> Stereo {
         m.add(&syn::pluck(*note, 1.2, i as u32 + 40), at(cues::LAST_PERIOD) + i as f64 * 0.018, 0.22, 0.0);
     }
     m
+}
+
+/// The alarm clock itself rings until the ball shuts it up.
+pub fn alarms(len: usize) -> Stereo {
+    let mut s = Stereo::new(len);
+    for (from, to, gain) in [(cues::HOOK, cues::SMACK, 0.20), (cues::FINALE, cues::SMACK_AGAIN, 0.17)] {
+        s.add(&syn::alarm(((to - from) * BEAT) as f32), from * BEAT, gain, 0.0);
+    }
+    s
 }

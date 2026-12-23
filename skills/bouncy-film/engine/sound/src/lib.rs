@@ -1,12 +1,9 @@
-//! `sound --out demo.wav`: the whole soundtrack, synthesised.
-#[path = "../../cues.rs"]
-#[allow(dead_code)]
-mod cues;
-mod dsp;
+//! The shared synthesiser: instruments, effects, mastering and the wav file. The tune and the
+//! cue list belong to each film.
+pub mod dsp;
 mod master;
-mod music;
-mod sfx;
-mod syn;
+pub mod sfx;
+pub mod syn;
 
 use dsp::{db, idx, Stereo};
 
@@ -31,20 +28,12 @@ fn wav24(path: &str, s: &Stereo) -> std::io::Result<()> {
     std::fs::write(path, out)
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("sound --out demo.wav");
-        return;
-    }
-    let Some(out) = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1)) else {
-        eprintln!("sound --out demo.wav");
-        std::process::exit(2);
-    };
-    let len = idx(cues::END_BEAT * cues::BEAT);
-    let mut mix = music::music(len);
-    mix.mix(&sfx::effects(len, cues::CUES), 1.0);
-    mix.mix(&sfx::alarms(len), 1.0);
+/// Mix the film's tune, its cues and its picture noises, master them and write `out`.
+pub fn render(out: &str, beat: f64, end_beat: f64, cues: &[(f64, sfx::Sfx)], music: fn(usize) -> Stereo, noises: fn(usize) -> Stereo) -> Result<(), String> {
+    let len = idx(end_beat * beat);
+    let mut mix = music(len);
+    mix.mix(&sfx::effects(len, cues, beat), 1.0);
+    mix.mix(&noises(len), 1.0);
     // bring it to loudness, then hold the peaks; twice, because limiting costs a little level
     for _ in 0..3 {
         let g = db(LUFS - master::lufs(&mix));
@@ -52,8 +41,5 @@ fn main() {
         master::limit(&mut mix, db(PEAK_DB));
     }
     println!("{:.1} LUFS, {:.1} s", master::lufs(&mix), len as f32 / dsp::SR);
-    if let Err(e) = wav24(out, &mix) {
-        eprintln!("{out}: {e}");
-        std::process::exit(1);
-    }
+    wav24(out, &mix).map_err(|e| format!("{out}: {e}"))
 }

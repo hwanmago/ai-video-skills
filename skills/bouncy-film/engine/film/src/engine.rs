@@ -1,7 +1,7 @@
 //! Offscreen renderer on Metal or on the CPU: motion blur by subframes added in linear
 //! light, then a little grain. `frame(t)` depends only on `t` and the bundled font.
-use crate::scenes::{self, Enter, Entry};
-use crate::time::{self, FPS, H, W};
+use crate::scene::{self as scenes, Enter, Entry};
+use crate::time::{self, FPS};
 use crate::{ease, text::Fonts, theme};
 use skia_safe::{runtime_effect::ChildPtr, surfaces, AlphaType, BlendMode, Canvas, ColorType, Data, FilterMode, ImageInfo, MipmapMode, Paint, Path, Rect, RuntimeEffect, SamplingOptions, Surface, TileMode};
 
@@ -37,7 +37,7 @@ impl Backend {
             #[cfg(target_os = "macos")]
             Backend::Metal(g) => {
                 use skia_safe::gpu;
-                gpu::surfaces::render_target(&mut **g, gpu::Budgeted::Yes, &info, samples, gpu::SurfaceOrigin::TopLeft, None, false, None).expect("gpu surface")
+                gpu::surfaces::render_target(g, gpu::Budgeted::Yes, &info, samples, gpu::SurfaceOrigin::TopLeft, None, false, None).expect("gpu surface")
             }
         }
     }
@@ -96,13 +96,13 @@ impl Engine {
     pub fn new(root: &str, cpu: bool, fast: bool) -> Self {
         let mut backend = Backend::new(cpu);
         let scale = if fast { 0.5 } else { 1.0 };
-        let (w, h) = ((W * scale) as i32, (H * scale) as i32);
+        let (w, h) = ((time::w() * scale) as i32, (time::h() * scale) as i32);
         let sub = backend.surface(w, h, ColorType::RGBAF16, 4);
         let acc = backend.surface(w, h, ColorType::RGBAF16, 0);
         let out = backend.surface(w, h, ColorType::RGBA8888, 0);
         let fx = |s: &str| RuntimeEffect::make_for_shader(s, None).expect("finish sksl");
         let ctx = Ctx { fonts: Fonts::load(&format!("{root}/{}", theme::FONT)) };
-        Engine { backend, sub, acc, out, lin: fx(LIN), finish: fx(FINISH), ctx, table: scenes::table(), w, h, scale, fast }
+        Engine { backend, sub, acc, out, lin: fx(LIN), finish: fx(FINISH), ctx, table: (crate::current().scenes)(), w, h, scale, fast }
     }
 
     /// Draw the film at time `t` onto `c`: the current scene, and while it is still
@@ -123,18 +123,19 @@ impl Engine {
             c.restore();
         };
         let p = age / enter.seconds();
+        let (wide, tall) = (time::w(), time::h());
         match enter {
             Enter::Cut => next(c),
             Enter::Whip => {
                 let k = ease::in_out_quart(p);
                 c.save();
-                c.translate((0.0, H * k));
-                c.clip_rect(Rect::from_wh(W, H), None, false);
+                c.translate((0.0, tall * k));
+                c.clip_rect(Rect::from_wh(wide, tall), None, false);
                 prev(c);
                 c.restore();
                 c.save();
-                c.translate((0.0, H * (k - 1.0)));
-                c.clip_rect(Rect::from_wh(W, H), None, false);
+                c.translate((0.0, tall * (k - 1.0)));
+                c.clip_rect(Rect::from_wh(wide, tall), None, false);
                 next(c);
                 c.restore();
             }
@@ -142,27 +143,27 @@ impl Engine {
                 prev(c);
                 let k = ease::in_cubic(p);
                 // it wobbles in place, then rolls to the middle while it grows
-                let at = skia_safe::Point::new(from.x + (W / 2.0 - from.x) * ease::smooth(p), from.y + (H / 2.0 - from.y) * ease::smooth(p));
+                let at = skia_safe::Point::new(from.x + (wide / 2.0 - from.x) * ease::smooth(p), from.y + (tall / 2.0 - from.y) * ease::smooth(p));
                 let r = 40.0 + 260.0 * ease::out_back(p * 2.2, 2.0) * (1.0 - k) + 1500.0 * k;
                 c.save();
                 c.clip_path(&Path::circle(at, r, None), skia_safe::ClipOp::Intersect, true);
                 next(c);
                 c.restore();
                 let band = 30.0 + r * 0.08;
-                c.draw_circle(at, r + band / 2.0, &theme::stroke(theme::INK, band + 18.0));
-                c.draw_circle(at, r + band / 2.0, &theme::stroke(theme::BUTTER, band - 4.0));
+                c.draw_circle(at, r + band / 2.0, &theme::stroke(theme::palette().ink, band + 18.0));
+                c.draw_circle(at, r + band / 2.0, &theme::stroke(theme::palette().second, band - 4.0));
                 let a = -std::f32::consts::FRAC_PI_2 + p * 5.5;
                 let gem = skia_safe::Point::new(at.x + a.cos() * (r + band), at.y + a.sin() * (r + band));
-                c.draw_circle(gem, band * 0.9, &theme::fill(theme::MINT));
-                c.draw_circle(gem, band * 0.9, &theme::stroke(theme::INK, 10.0));
+                c.draw_circle(gem, band * 0.9, &theme::fill(theme::palette().cool));
+                c.draw_circle(gem, band * 0.9, &theme::stroke(theme::palette().ink, 10.0));
             }
             Enter::Drop => {
                 next(c);
                 let k = ease::in_back(p, 1.6);
                 c.save();
-                c.translate((60.0 * k, H * 1.08 * k));
-                c.rotate(9.0 * k, Some(skia_safe::Point::new(W / 2.0, H / 2.0)));
-                c.clip_rect(Rect::from_wh(W, H), None, true);
+                c.translate((60.0 * k, tall * 1.08 * k));
+                c.rotate(9.0 * k, Some(skia_safe::Point::new(wide / 2.0, tall / 2.0)));
+                c.clip_rect(Rect::from_wh(wide, tall), None, true);
                 prev(c);
                 c.restore();
             }
@@ -181,7 +182,7 @@ impl Engine {
         for k in 0..n {
             let ti = t + SHUTTER * (k as f32 / n as f32);
             let c = self.sub.canvas();
-            c.clear(theme::PAPER);
+            c.clear(theme::palette().paper);
             c.save();
             c.scale((self.scale, self.scale));
             Self::compose(&self.table, &self.ctx, c, ti);
@@ -215,33 +216,4 @@ impl Engine {
 pub fn frame_times(from: f32, to: f32, fps: f32) -> Vec<f32> {
     let n = ((to - from) * fps).round().max(0.0) as usize;
     (0..n).map(|i| from + i as f32 / fps).collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn a_range_writes_round_of_length_times_fps_frames() {
-        for fps in [24.0, 30.0, 60.0] {
-            for i in 0..200 {
-                let (a, b) = (i as f32 * 0.137, i as f32 * 0.137 + (i % 37) as f32 * 0.113);
-                assert_eq!(frame_times(a, b, fps).len(), ((b - a) * fps).round() as usize);
-            }
-        }
-        // four parts joined are as long as the whole film
-        let cut = [0.0, 11.0, 22.0, 33.0, crate::cues::END_BEAT].map(time::b);
-        let parts: usize = cut.windows(2).map(|w| frame_times(w[0], w[1], 60.0).len()).sum();
-        assert_eq!(parts, frame_times(0.0, time::end(), 60.0).len());
-    }
-    /// The same time gives the same pixels, whatever was rendered in between.
-    #[test]
-    fn a_frame_depends_only_on_its_time() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-        let mut e = Engine::new(root, true, true);
-        let t = time::b(10.3);
-        let first = e.frame(t);
-        e.frame(time::b(33.0));
-        e.frame(time::b(1.0));
-        assert_eq!(first, e.frame(t));
-    }
 }

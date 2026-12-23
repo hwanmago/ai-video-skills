@@ -65,6 +65,7 @@ impl Biquad {
 /// Seeded noise, so two runs give the same file.
 pub struct Rng(pub u32);
 impl Rng {
+    #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> f32 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 17;
