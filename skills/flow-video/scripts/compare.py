@@ -60,12 +60,17 @@ def wave(sound, t):
 
 
 def fitted(picture, text, x, baseline, scale, colour, room):
-    """Text on a black box, made smaller until it fits."""
-    while scale > 0.3 and cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 2)[0][0] > room:
+    """Text on a black box, made smaller until it fits. x None centres it."""
+    def size():
+        return cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1 if scale < 0.5 else 2)[0]
+
+    while scale > 0.3 and size()[0] > room:
         scale -= 0.05
-    (width, height), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 2)
+    width, height = size()
+    if x is None:
+        x = max(16, (picture.shape[1] - width) // 2)
     cv2.rectangle(picture, (x - 8, baseline - height - 9), (x + width + 8, baseline + 9), (0, 0, 0), -1)
-    cv2.putText(picture, text, (x, baseline), cv2.FONT_HERSHEY_SIMPLEX, scale, colour, 2, cv2.LINE_AA)
+    cv2.putText(picture, text, (x, baseline), cv2.FONT_HERSHEY_SIMPLEX, scale, colour, 1 if scale < 0.5 else 2, cv2.LINE_AA)
 
 
 def main():
@@ -125,8 +130,7 @@ def main():
             columns.append(column)
         whole = np.hstack(columns)
         if words:  # once, across the bottom of the full pictures
-            wide = cv2.getTextSize(words, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)[0][0]
-            fitted(whole, words, max(16, (whole.shape[1] - wide) // 2), height - 19, 0.8, (0, 255, 255),
+            fitted(whole, words, None, height - 19, 0.8, (0, 255, 255),
                    whole.shape[1] - 32)
         return whole
 

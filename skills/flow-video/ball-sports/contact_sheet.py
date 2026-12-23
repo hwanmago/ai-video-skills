@@ -33,6 +33,9 @@ def main():
     parser.add_argument("--frames", help="composited frames folder from composite.py")
     parser.add_argument("--span", type=int, default=3)
     args = parser.parse_args()
+    if args.span < 0:
+        raise cli.InputError("--span cannot be negative")
+    cli.new_file(args.sheet, args.clip)
     clip = clipfile.Clip(args.clip)
     frames = clip.read_frames()
     if args.frames and not (Path(args.frames) / "0000.png").is_file():

@@ -19,6 +19,7 @@ def main():
     parser.add_argument("clip")
     parser.add_argument("out_wav")
     args = parser.parse_args()
+    cli.new_file(args.out_wav, args.clip)
     clip = clipfile.Clip(args.clip)
     source_fps = clip.source_fps()
     tempo = clip.fps / source_fps

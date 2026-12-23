@@ -9,12 +9,25 @@ double can remain: look before you use it. N frames become 2N-1; the sound is
 copied. Do not use it across a cut.
 """
 import argparse
+import functools
 
 import cv2
 import numpy as np
 
 import cli
 from video import Writer, read_video, scale_of
+
+
+@functools.lru_cache(maxsize=1)
+def flow_estimator():
+    """One estimator for every pair: making one per frame is wasted work."""
+    estimator = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    estimator.setFinestScale(0)
+    estimator.setPatchSize(12)
+    estimator.setPatchStride(3)
+    estimator.setGradientDescentIterations(25)
+    estimator.setVariationalRefinementIterations(5)
+    return estimator
 
 
 def half_way(a, b):
@@ -29,12 +42,7 @@ def half_way(a, b):
     height, width = a.shape[:2]
     small = (int(width / s / 2), int(height / s / 2))
     ga, gb = [cv2.cvtColor(cv2.resize(x, small, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY) for x in (a, b)]
-    estimator = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
-    estimator.setFinestScale(0)
-    estimator.setPatchSize(12)
-    estimator.setPatchStride(3)
-    estimator.setGradientDescentIterations(25)
-    estimator.setVariationalRefinementIterations(5)
+    estimator = flow_estimator()
     yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
 
     def pull(picture, flow, share):
@@ -66,9 +74,11 @@ def main():
     from video import has_sound
     sound = args.take if has_sound(args.take) else None
     with Writer(args.out, width, height, fps * 2, audio=sound) as video:
-        for a, b in zip(frames, frames[1:]):
+        for i, (a, b) in enumerate(zip(frames, frames[1:]), 1):
             video.write(a)
             video.write(half_way(a, b))
+            if i % 25 == 0:
+                print(f"{i}/{len(frames) - 1} frames added", flush=True)
         video.write(frames[-1])
     print(f"wrote {args.out}: {2 * len(frames) - 1} frames at {fps * 2:g} fps")
 

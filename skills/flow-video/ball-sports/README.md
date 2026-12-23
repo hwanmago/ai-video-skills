@@ -3,6 +3,7 @@
 For ball sports where the generated ball vanishes, doubles or passes through a racket. It erases that ball and draws one that obeys gravity, drag and spin, leaves the racket at the contacts you mark, and bounces in the court. **Built for tennis**: court size, net and ball are in `sport.py`. Locked 16:9 camera only, yellow ball.
 
 ```sh
+../.venv/bin/pip install -r requirements.txt   # once, from this folder
 ./demo.sh          # a drawn court with a wrong ball; output in ../out/ball/
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: flow-video
 description: Make videos with Google Flow, on any subject. Turns an idea into shots, start and end pictures (made with Gemini or another image tool), a Flow prompt, a chosen take, a 4K download and an edited film, in the user's own browser and account, with scripts that check takes for camera drift, frozen or dropped frames and sound pops, repair them and join shots. Use when someone wants to make, fix or edit an AI video made with Google Flow.
-compatibility: Scripts need Python 3.11+, ffmpeg and the packages in requirements.txt. The Flow steps need the user's own Google account and a browser the agent can control, or the user doing the clicks.
+compatibility: Scripts need Python 3.11+, ffmpeg and the packages in requirements.txt (the optional ball tools also need ball-sports/requirements.txt). The Flow steps need the user's own Google account and a browser the agent can control, or the user doing the clicks.
 ---
 
 # Making videos with Google Flow
@@ -45,7 +45,7 @@ Ask Gemini for the start frame. Then give Gemini that start frame and ask for th
 
 ## The scripts
 
-Install once: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`, and have ffmpeg on PATH. Every script has `--help`. `./demo.sh` (it uses `.venv` by itself) shows them on a drawn scene with planted faults and needs no Flow account.
+Install once: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`, and have ffmpeg on PATH (for the ball tools use `ball-sports/requirements.txt`). Every script has `--help`. `./demo.sh` (it uses `.venv` by itself) shows them on a drawn scene with planted faults and needs no Flow account.
 
 | Script | Use |
 |---|---|

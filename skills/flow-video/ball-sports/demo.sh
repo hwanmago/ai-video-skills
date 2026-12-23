@@ -10,7 +10,7 @@ if [ -z "$PY" ]; then
 fi
 command -v ffmpeg >/dev/null || { echo "demo.sh: ffmpeg is not on PATH" >&2; exit 2; }
 "$PY" -c 'import sys, cv2, numba, numpy, scipy, soundfile; sys.exit(sys.version_info < (3, 11))' 2>/dev/null || {
-  echo "demo.sh: need Python 3.11+ with ../requirements.txt installed (set PYTHON=/path/to/python)" >&2; exit 2; }
+  echo "demo.sh: need Python 3.11+ with ball-sports/requirements.txt installed (set PYTHON=/path/to/python)" >&2; exit 2; }
 
 OUT=../out/ball
 CLIP=$OUT/sample/clip.json

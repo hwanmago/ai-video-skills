@@ -14,8 +14,10 @@ mkdir -p ~/.claude/skills
 cp -R ai-video-skills/skills/flow-video ~/.claude/skills/flow-video
 cd ~/.claude/skills/flow-video
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python 3.11 이상, ffmpeg 필요
-PYTHON=.venv/bin/python ./demo.sh
+./demo.sh
 ```
+
+선택 기능인 공 도구는 패키지가 더 필요합니다: `.venv/bin/pip install -r ball-sports/requirements.txt`.
 
 데모는 부엌 장면을 그린 뒤 빠진 프레임, 멈춘 프레임, 카메라 밀림, 딸깍 소리를 일부러 넣습니다. 그리고 검사로 찾아내고 고쳐서 `out/before_after.mp4`를 만듭니다. 계정도 비용도 필요 없습니다.
 

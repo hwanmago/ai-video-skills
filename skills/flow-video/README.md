@@ -20,8 +20,10 @@ mkdir -p ~/.claude/skills
 cp -R ai-video-skills/skills/flow-video ~/.claude/skills/flow-video
 cd ~/.claude/skills/flow-video
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python 3.11+, and ffmpeg on PATH
-PYTHON=.venv/bin/python ./demo.sh
+./demo.sh
 ```
+
+The optional ball tools need a few more packages: `.venv/bin/pip install -r ball-sports/requirements.txt`.
 
 The demo draws a kitchen scene, plants a dropped frame, a frozen frame, a camera shift and a click, finds them, repairs them and writes `out/before_after.mp4`. It needs no account and costs nothing.
 
